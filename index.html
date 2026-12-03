@@ -1,0 +1,168 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Mi Gestión Integral · Negocio</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<style>
+:root{--g:#0f6b4a;--bg:#f3f7f5;--c:#fff;--b:#d6e4dc;--t:#14302a;--m:#5d7167;--p:#e4f2ea;--w:#fff1cc;--r:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--g:#3fbf8a;--bg:#0f1a16;--c:#17251f;--b:#2a3d34;--t:#e3f1ea;--m:#98ada3;--p:#1f3329;--w:#4a3d10;--r:#ff8a80;color-scheme:dark}}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0)}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--b);background:var(--c)}
+h1{margin:0;font-size:20px}h3{margin:0 0 10px}main{max-width:1100px;margin:0 auto;padding:10px 14px 40px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0;position:sticky;top:0;background:var(--bg);padding:6px 0;z-index:2}
+button{border:0;border-radius:8px;padding:9px 12px;background:var(--p);color:var(--t);cursor:pointer;font:inherit;font-weight:600}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--g);outline-offset:1px}
+button.on,button.pr{background:var(--g);color:var(--c)}button.sm{padding:5px 8px;font-size:12px}button.dg{color:var(--r)}
+.panel{display:none}.panel.on{display:block}.box{background:var(--c);border:1px solid var(--b);border-radius:10px;padding:14px;margin:10px 0}
+.grid,.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.form{align-items:end}
+.k{border:1px solid var(--b);border-radius:8px;padding:10px;background:var(--c)}.k b{display:block;font-size:20px}.k span,.mu{color:var(--m);font-size:13px}
+label{display:block;font-size:12.5px;font-weight:600;margin-bottom:3px}input,select,textarea{width:100%;padding:9px;border:1px solid var(--b);border-radius:8px;font:inherit;background:var(--bg);color:var(--t)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:7px;border-bottom:1px solid var(--b);font-size:13px;vertical-align:top}.sc{overflow-x:auto}
+.al{background:var(--w);border-radius:8px;padding:8px 10px;margin:6px 0;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.bar{height:10px;border-radius:5px;background:var(--g);min-width:2px}.neg{color:var(--r)}.row{display:flex;gap:6px;flex-wrap:wrap}
+div:has(>#area),div:has(>#ma),div:has(>#ba),div:has(>#mxa),div:has(>#ya),div:has(>#fa){display:none}
+</style></head><body>
+<header><h1>Mi Gestión Integral · Negocio</h1><div class="row"><button id="exp">Exportar respaldo</button><button id="impb">Importar respaldo</button><input id="rest" type="file" accept=".json" hidden></div></header>
+<main><nav id="nav"><button class="on" data-p="home">Resumen</button><button data-p="moves">Movimientos</button><button data-p="sales">Ventas PSA</button><button data-p="bills">Facturas</button><button data-p="crm">Clientes</button><button data-p="year">Balance anual</button><button data-p="help">Ayuda</button></nav>
+
+<section id="home" class="panel on"><div class="box form"><div><label>Área</label><select id="area"><option value="negocio">Negocio</option></select></div><div><label>Mes</label><input type="month" id="month"></div></div>
+<div class="grid" id="sum"></div><div class="box"><h3>Alertas de clientes</h3><div id="halerts"></div></div>
+<div class="box"><h3>Movimientos del mes</h3><div class="sc"><table><tbody id="recent"></tbody></table></div><p id="cl" class="mu"></p><div class="row"><button class="pr" id="close">Cerrar mes</button><button id="open">Reabrir mes</button></div></div></section>
+
+<section id="moves" class="panel"><div class="box"><h3 id="mt">Nuevo movimiento</h3><form id="mf" class="form"><input type="hidden" id="mid">
+<div><label>Área</label><select id="ma"><option value="negocio">Negocio</option></select></div><div><label>Fecha</label><input type="date" id="md" required></div>
+<div><label>Tipo</label><select id="mty"><option>Ingreso</option><option>Gasto</option><option>Compra mercadería</option><option>Inversión</option></select></div>
+<div><label>Categoría</label><input id="mc" list="cats" required></div><div><label>Descripción</label><input id="mn" required></div><div><label>Importe Gs.</label><input type="number" id="mv" min="1" required></div><div><label>Cuenta / medio</label><input id="mb"></div><button class="pr">Guardar</button></form>
+<datalist id="cats"><option>Mercadería<option>Comisión PSA<option>Combustible<option>Viáticos<option>Publicidad<option>Capacitación<option>Servicios<option>Impuestos<option>Otros gastos</datalist></div>
+<div class="box"><h3>Importar movimientos desde Excel</h3><div class="form"><div><label>Área</label><select id="mxa"><option value="negocio">Negocio</option></select></div><div><label>Tipo</label><select id="mxt"><option>Gasto</option><option>Ingreso</option><option>Compra mercadería</option><option>Inversión</option></select></div><div><label>Archivo (Fecha, Categoría, Descripción, Medio, Monto)</label><input type="file" id="mxl" accept=".xlsx,.xls"></div></div></div>
+<div class="box"><div class="form"><div><label>Mes</label><input type="month" id="fm"></div><div><label>Área</label><select id="fa"><option value="all">Todas</option><option value="negocio">Negocio</option></select></div></div><div class="sc"><table><thead><tr><th>Fecha</th><th>Área</th><th>Detalle</th><th>Tipo</th><th>Gs.</th><th></th></tr></thead><tbody id="list"></tbody></table></div></div></section>
+
+<section id="sales" class="panel"><div class="box"><h3>Registrar venta</h3><form id="sf" class="form">
+<div><label>Fecha</label><input type="date" id="sd" required></div><div><label>Cliente</label><input id="sc" list="cdl" required><datalist id="cdl"></datalist></div><div><label>Producto</label><select id="sp"></select></div><div><label>N.º de serie (si es equipo)</label><input id="sser"></div><div><label><input type="checkbox" id="scrm" checked style="width:auto"> Actualizar ficha en Clientes</label></div>
+<div><label>Precio de venta Gs.</label><input type="number" id="sv" min="1" required></div><div><label>Medio de pago</label><select id="sm"><option>Tarjeta de crédito</option><option>Efectivo</option><option>Transferencia</option><option>Otro</option></select></div>
+<div><label>Costo de reposición Gs.</label><input type="number" id="sr" min="0"></div><div><label><input type="checkbox" id="srep" style="width:auto"> Repuse el equipo</label></div><button class="pr">Guardar venta</button></form></div>
+<div class="box"><div class="form"><div><label>Mes</label><input type="month" id="sfm"></div></div><div class="grid" id="ssum" style="margin-top:10px"></div><p class="mu">La comisión PSA es el 30 % de lo vendido con tarjeta de crédito y se cobra el día 12 del mes siguiente.</p>
+<div class="sc"><table><thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Pago</th><th>Gs.</th><th>Repuesto</th><th></th></tr></thead><tbody id="sl"></tbody></table></div></div></section>
+
+<section id="bills" class="panel"><div class="box"><h3>Factura desde foto</h3><p class="mu">La lectura es orientativa: revisá y confirmá todos los datos.</p><input type="file" id="photo" accept="image/*"><div class="row" style="margin:8px 0"><button class="pr" id="ocr">Leer factura</button></div><p id="st"></p>
+<form id="bf" class="form"><div><label>Área</label><select id="ba"><option value="negocio">Negocio</option></select></div><div><label>Fecha</label><input type="date" id="bd"></div><div><label>Comercio</label><input id="vendor"></div><div><label>RUC</label><input id="ruc"></div><div><label>N.º factura</label><input id="num"></div>
+<div><label>Clasificación</label><select id="bc"><option>Gasto</option><option>Compra mercadería</option><option>Inversión</option></select></div><div><label>Categoría</label><input id="cat"></div><div><label>IVA Gs.</label><input type="number" id="vat"></div><div><label>Total Gs.</label><input type="number" id="total" min="1" required></div><div><label>Texto leído</label><textarea id="notes" rows="2"></textarea></div><button class="pr">Confirmar y registrar</button></form></div></section>
+
+<section id="crm" class="panel"><div class="box"><h3>Alertas</h3><div id="alerts"></div></div>
+<div class="box"><h3 id="ct">Nuevo cliente</h3><form id="cf" class="form"><input type="hidden" id="cid">
+<div><label>Nombre</label><input id="cn" required></div><div><label>Teléfono</label><input id="cp"></div><div><label>Email</label><input id="ce"></div><div><label>Domicilio</label><input id="cad"></div><div><label>Localidad</label><input id="cci"></div><div><label>Cumpleaños (DD/MM)</label><input id="cb" placeholder="12/05"></div><div><label>Observaciones</label><input id="cno"></div>
+<div><label>Equipo</label><select id="cq"></select></div><div><label>N.º de serie</label><input id="cser"></div><div><label>Fecha de compra</label><input type="date" id="cbuy"></div><div><label>Garantía vence (opcional)</label><input type="date" id="cwe"></div><div><label>Meses entre filtros</label><input type="number" id="ci" value="3" min="1"></div><div><label>Último cambio de filtro</label><input type="date" id="cl2"></div><div><label>Código de canje</label><input id="ccan"></div><button class="pr">Guardar cliente</button></form>
+<p class="mu" style="margin-top:10px">Importar Excel o CSV (acepta tu planilla CRM: agrupa los equipos por cliente y no repite los ya cargados):</p><input type="file" id="xl" accept=".xlsx,.xls,.csv"></div>
+<div class="box"><input id="cs" placeholder="Buscar cliente…" style="margin-bottom:8px"><div class="sc"><table><thead><tr><th>Cliente</th><th>Equipos</th><th>Último contacto</th><th></th></tr></thead><tbody id="cl3"></tbody></table></div></div></section>
+
+<section id="year" class="panel"><div class="box"><h3>Balance anual</h3><div class="form"><div><label>Año</label><input type="number" id="yr"></div><div><label>Área</label><select id="ya"><option value="negocio">Negocio</option></select></div></div><div class="grid" id="ys" style="margin-top:10px"></div>
+<div class="sc"><table><thead><tr><th>Mes</th><th>Ingresos</th><th>Egresos</th><th>Resultado</th><th></th></tr></thead><tbody id="yrows"></tbody></table></div></div></section>
+
+<section id="help" class="panel"><div class="box"><h3>Cómo se guardan los datos</h3><p>Los datos quedan en este navegador y este dispositivo; no se sincronizan con otros equipos. Exportá un respaldo cada semana y antes de borrar el historial del navegador.</p><p>La lectura de facturas y la importación de Excel cargan bibliotecas externas y pueden fallar según la conexión: si no funcionan, cargá los datos a mano. Esta app no reemplaza un sistema contable ni valida facturas ante la SET.</p>
+<p>Esta versión es solo para el negocio: al importar un respaldo se ignoran los gastos personales y las deudas.</p><p>Alertas: garantía a 45 días, cumpleaños a 30 días y cambio de filtro a 15 días del vencimiento.</p><button class="dg" id="erase">Borrar todos los datos</button></div></section></main>
+<script>
+const K='mgi_v2',T=new Date().toISOString().slice(0,10),$=i=>document.getElementById(i);
+const P={'Senior 4':36,'S-1000':36,'Eco-D':24,'Purificador de aire':24,'Iontrix':24,'Vero PSA':18,'PSA Mini':12,'Ducha':6,'C3':6,'Stopper':6};
+let db={moves:[],sales:[],clients:[],invoices:[],closed:[]};
+try{let r=localStorage.getItem(K)||localStorage.getItem('mgi_data_v1');if(r)db=Object.assign(db,JSON.parse(r));db.clients.forEach(c=>{if(!c.product&&c.equipment)c.product=c.equipment});}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}render()};
+const fmt=n=>'Gs. '+Math.round(+n||0).toLocaleString('es-PY'),uid=()=>Date.now().toString(36)+(_n++).toString(36)+Math.random().toString(36).slice(2,5);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const addM=(d,n)=>{if(!d)return'';let x=new Date(d+'T12:00:00');x.setMonth(x.getMonth()+n);return x.toISOString().slice(0,10)};
+const diff=d=>Math.round((new Date(d+'T12:00:00')-new Date(T+'T12:00:00'))/864e5);
+const dm=s=>s?s.split('-').reverse().join('/'):'—';
+function sum(a){let i=0,e=0,s=0;a.forEach(x=>{if(x.type==='Ingreso')i+=+x.amount;else if(x.type==='Ahorro')s+=+x.amount;else e+=+x.amount});return{i,e,s,r:i-e-s}}
+const kp=(l,v,neg)=>`<div class="k"><span>${l}</span><b class="${neg&&v<0?'neg':''}">${fmt(v)}</b></div>`;
+const own=(a,x)=>a==='all'||x.area===a;
+let _n=0;
+const FAM=[[/^SEN/i,'Senior 4'],[/^S1000/i,'S-1000'],[/^ECOD/i,'Eco-D'],[/^DUG/i,'Ducha'],[/^C3/i,'C3'],[/^STOP/i,'Stopper'],[/^IONTR/i,'Iontrix'],[/^AIRE/i,'Purificador de aire'],[/^VBIANCO/i,'Vero PSA']];
+const lab=c=>{for(const f of FAM)if(f[0].test(c||''))return f[1];return c||'Equipo'};
+const wm=e=>P[lab(e.code)]||36,nextF=e=>addM(e.last||e.buy,+e.interval||3),warr=e=>e.wend||addM(e.buy,wm(e));
+const nb=v=>{v=String(v||'').trim();if(/^\d{4}-\d\d-\d\d/.test(v))return v.slice(5,10);let m=v.match(/^(\d{1,2})[\/.-](\d{1,2})/);return m?m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''};
+function alerts(){let o=[];db.clients.forEach(c=>{c.eq.forEach(e=>{let n=lab(e.code),f=e.last?nextF(e):'',w=(e.wend||e.buy)?warr(e):'';
+if(f&&diff(f)<=15)o.push({c,d:diff(f),t:`${n}: cambio de filtro ${diff(f)<0?'vencido hace '+-diff(f):'en '+diff(f)} días (${dm(f)})`});
+if(w&&diff(w)<=45&&diff(w)>=-60)o.push({c,d:diff(w),t:diff(w)<0?`${n}: garantía vencida el ${dm(w)}`:`${n}: garantía vence en ${diff(w)} días (${dm(w)})`})});
+let b=c.birthday&&T.slice(0,4)+'-'+c.birthday;if(b){if(diff(b)<0)b=(+T.slice(0,4)+1)+'-'+c.birthday;if(diff(b)<=30)o.push({c,d:diff(b),t:diff(b)===0?'Cumpleaños hoy':`Cumpleaños en ${diff(b)} días`})}});return o.sort((a,b)=>a.d-b.d)}
+function wa(c,k){let ph=String(c.phone||'').replace(/\D/g,'').replace(/^0/,'');if(!ph)return'';if(!ph.startsWith('595'))ph='595'+ph;
+let n=(c.name.split(',')[1]||c.name).trim().split(' ')[0],q=c.eq[0],m=k==='b'?`¡Feliz cumpleaños, ${n}! Te saluda Jorge Martínez, distribuidor PSA. Que tengas un excelente día.`:`Hola ${n}, te escribe Jorge Martínez, distribuidor PSA. Quiero coordinar un chequeo de tu ${q?lab(q.code):'equipo'} para revisar los filtros y ver qué necesita. ¿Cuándo te queda bien?`;
+return`https://wa.me/${ph}?text=${encodeURIComponent(m)}`}
+const alRow=a=>`<div class="al"><span><b>${esc(a.c.name)}</b> · ${esc(a.t)}</span>${a.c.phone?`<a href="${wa(a.c,/Cumple/.test(a.t)?'b':'c')}" target="_blank" rel="noopener"><button class="sm pr" data-a="contact" data-id="${a.c.id}">WhatsApp</button></a>`:''}</div>`;
+function render(){
+let m=$('month').value,a=$('area').value,it=db.moves.filter(x=>x.date.startsWith(m)&&own(a,x)),t=sum(it);
+$('sum').innerHTML=kp('Ingresos',t.i)+kp('Egresos',t.e)+kp('Ahorros',t.s)+kp('Resultado',t.r,1);
+let al=alerts();$('halerts').innerHTML=al.slice(0,6).map(alRow).join('')||'<span class="mu">Sin alertas por ahora.</span>';
+$('recent').innerHTML='<tr><th>Fecha</th><th>Detalle</th><th>Tipo</th><th>Importe</th></tr>'+it.map(x=>`<tr><td>${dm(x.date)}</td><td>${esc(x.name)}</td><td>${esc(x.type)}</td><td>${fmt(x.amount)}</td></tr>`).join('');
+let c=db.closed.includes(m);$('cl').textContent=c?'Mes cerrado':'Mes abierto';$('close').disabled=c;$('open').disabled=!c;
+let fm=$('fm').value,fa=$('fa').value;$('list').innerHTML=db.moves.filter(x=>x.date.startsWith(fm)&&(fa==='all'||x.area===fa)).sort((p,q)=>q.date.localeCompare(p.date)).map(x=>`<tr><td>${dm(x.date)}</td><td>${esc(x.area)}</td><td>${esc(x.category)}: ${esc(x.name)}</td><td>${esc(x.type)}</td><td>${fmt(x.amount)}</td><td class="row"><button class="sm" data-a="em" data-id="${x.id}">Editar</button><button class="sm dg" data-a="dm" data-id="${x.id}">Borrar</button></td></tr>`).join('');
+renderSales();renderYear();renderCRM(al)}
+function renderSales(){let m=$('sfm').value,s=db.sales.filter(x=>x.date.startsWith(m)),tj=s.filter(x=>x.pay==='Tarjeta de crédito').reduce((a,x)=>a+x.price,0),nx=addM(m+'-01',1).slice(0,7)+'-12';
+$('ssum').innerHTML=kp('Ventas del mes',s.reduce((a,x)=>a+x.price,0))+kp('Ventas con tarjeta',tj)+kp('Comisión PSA 30 % (cobro '+dm(nx)+')',tj*.3)+kp('Reposición pagada',s.filter(x=>x.rep).reduce((a,x)=>a+x.cost,0));
+$('sl').innerHTML=s.map(x=>`<tr><td>${dm(x.date)}</td><td>${esc(x.client)}</td><td>${esc(x.product)}</td><td>${esc(x.pay)}</td><td>${fmt(x.price)}</td><td>${x.rep?'Sí':'No'}</td><td><button class="sm dg" data-a="ds" data-id="${x.id}">Borrar</button></td></tr>`).join('')}
+function renderYear(){let y=+$('yr').value,a=$('ya').value,all=db.moves.filter(x=>x.date.startsWith(y+'-')&&own(a,x)),t=sum(all);
+$('ys').innerHTML=kp('Ingresos',t.i)+kp('Egresos',t.e)+kp('Ahorros',t.s)+kp('Resultado',t.r,1);
+let rows=Array.from({length:12},(_,i)=>{let m=y+'-'+String(i+1).padStart(2,'0');return{m,z:sum(all.filter(x=>x.date.startsWith(m)))}}),mx=Math.max(1,...rows.map(r=>Math.max(r.z.i,r.z.e)));
+$('yrows').innerHTML=rows.map(r=>`<tr><td>${r.m}</td><td>${fmt(r.z.i)}</td><td>${fmt(r.z.e)}</td><td class="${r.z.r<0?'neg':''}">${fmt(r.z.r)}</td><td style="min-width:90px"><div class="bar" style="width:${r.z.i/mx*100}%"></div><div class="bar" style="width:${r.z.e/mx*100}%;opacity:.45;margin-top:2px"></div></td></tr>`).join('')}
+function renderCRM(al){$('cdl').innerHTML=db.clients.map(c=>`<option value="${esc(c.name)}">`).join('');let ns=db.clients.reduce((a,c)=>a+c.eq.filter(e=>!e.last).length,0);
+$('alerts').innerHTML=(ns?`<div class="al"><span>${ns} equipos sin fecha del último cambio de filtro: completalas durante el chequeo con el botón “Filtro cambiado”.</span></div>`:'')+(al.map(alRow).join('')||'<span class="mu">Sin alertas actuales.</span>');
+let q=$('cs').value.toLowerCase();$('cl3').innerHTML=db.clients.filter(c=>(c.name+' '+(c.phone||'')+' '+(c.city||'')).toLowerCase().includes(q)).map(c=>{let lc=c.contacts.slice(-1)[0];
+return`<tr><td><b>${esc(c.name)}</b><br><span class="mu">${esc(c.phone)}<br>${esc(c.email)}<br>${esc(c.addr)} ${esc(c.city)}${c.birthday?'<br>Cumple: '+c.birthday.split('-').reverse().join('/'):''}</span></td><td>${c.eq.map(e=>`<div style="margin-bottom:8px"><b>${esc(lab(e.code))}</b> <span class="mu">${esc(e.serie)}</span><br>Filtro: ${e.last?dm(nextF(e)):'sin registrar'} · Garantía: ${dm((e.wend||e.buy)?warr(e):'')}${e.canje?' · Canje '+esc(e.canje):''}${e.note?'<br><span class="mu">'+esc(e.note)+'</span>':''}<br><button class="sm" data-a="filt" data-id="${c.id}" data-e="${e.id}">Filtro cambiado</button> <button class="sm dg" data-a="de" data-id="${c.id}" data-e="${e.id}">Quitar</button></div>`).join('')}</td><td>${lc?dm(lc.d):'—'}${lc&&lc.t?'<br><span class="mu">'+esc(lc.t)+'</span>':''}</td><td><div class="row">${c.phone?`<a href="${wa(c,'c')}" target="_blank" rel="noopener"><button class="sm pr" data-a="contact" data-id="${c.id}">WhatsApp</button></a>`:''}<button class="sm" data-a="note" data-id="${c.id}">Anotar contacto</button><button class="sm" data-a="ec" data-id="${c.id}">Editar</button><button class="sm dg" data-a="dc" data-id="${c.id}">Borrar</button></div></td></tr>`}).join('')}
+document.addEventListener('click',async e=>{let b=e.target.closest('[data-a]'),id=b&&b.dataset.id;if(b){let a=b.dataset.a,c=db.clients.find(x=>x.id===id),q=c&&c.eq.find(x=>x.id===b.dataset.e);
+if(a==='contact'&&c){c.contacts.push({d:T,t:'WhatsApp'});save()}
+else if(a==='note'&&c){let r=await ui('¿Qué hablaron? (llamada, visita, respuesta…)',[['Nota','']]);if(r&&r[0].trim()){c.contacts.push({d:T,t:r[0].trim()});save()}}
+else if(a==='filt'&&q){let r=await ui('Fecha del cambio de filtro',[['Fecha',T,'type="date"']]);if(r&&/^\d{4}-\d\d-\d\d$/.test(r[0])){q.last=r[0];save()}}
+else if(a==='de'&&q&&await yes('¿Quitar este equipo?')){c.eq=c.eq.filter(x=>x!==q);save()}
+else if(a==='dc'&&await yes('¿Borrar cliente?')){db.clients=db.clients.filter(x=>x.id!==id);save()}
+else if(a==='ec'&&c){$('cid').value=c.id;$('cn').value=c.name;$('cp').value=c.phone||'';$('ce').value=c.email||'';$('cad').value=c.addr||'';$('cci').value=c.city||'';$('cb').value=(c.birthday||'').split('-').reverse().join('/');$('cno').value=c.notes||'';$('ct').textContent='Editar cliente (si completás un equipo, se agrega)';$('cf').scrollIntoView()}
+else if(a==='dm'&&await yes('¿Borrar movimiento?')){db.moves=db.moves.filter(x=>x.id!==id);save()}
+else if(a==='ds'&&await yes('¿Borrar venta?')){db.sales=db.sales.filter(x=>x.id!==id);save()}
+else if(a==='em'){let x=db.moves.find(v=>v.id===id);if(x){$('mid').value=x.id;$('ma').value=x.area;$('md').value=x.date;$('mty').value=x.type;$('mc').value=x.category;$('mn').value=x.name;$('mv').value=x.amount;$('mb').value=x.account||'';$('mt').textContent='Editar movimiento';go('moves')}}}
+let p=e.target.closest('[data-p]');if(p)go(p.dataset.p)});
+function go(n){document.querySelectorAll('.panel,[data-p]').forEach(x=>x.classList.remove('on'));$(n).classList.add('on');document.querySelector(`[data-p=${n}]`).classList.add('on')}
+function ui(msg,fields){return new Promise(res=>{let o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:16px';
+o.innerHTML=`<div class="box" style="max-width:420px;width:100%"><p style="margin-top:0"><b>${esc(msg)}</b></p>${(fields||[]).map((f,i)=>`<label>${esc(f[0])}</label><input data-i="${i}" value="${esc(f[1]==null?'':f[1])}" ${f[2]||''}>`).join('')}<div class="row" style="margin-top:12px"><button class="pr" data-ok>Aceptar</button><button data-no>Cancelar</button></div></div>`;
+document.body.appendChild(o);let fi=o.querySelector('input');if(fi)fi.focus();const done=v=>{o.remove();res(v)};
+o.querySelector('[data-ok]').onclick=()=>done([...o.querySelectorAll('input')].map(x=>x.value));o.querySelector('[data-no]').onclick=()=>done(null);
+o.onkeydown=e=>{if(e.key==='Enter')o.querySelector('[data-ok]').click();if(e.key==='Escape')done(null)}})}
+const yes=async m=>!!(await ui(m));
+window.alert=m=>{let t=document.createElement('div');t.className='al';t.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:100;max-width:600px;margin:auto';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),6000)};
+async function addMove(x){let m=x.date.slice(0,7);if(db.closed.includes(m)){if(!await yes('El mes está cerrado. ¿Reabrirlo para registrar?'))return false;db.closed=db.closed.filter(k=>k!==m)}db.moves.push(x);return true}
+$('mf').onsubmit=async e=>{e.preventDefault();let id=$('mid').value,old=id&&db.moves.find(x=>x.id===id),n={id:id||uid(),area:$('ma').value,date:$('md').value,type:$('mty').value,category:$('mc').value,name:$('mn').value,amount:+$('mv').value,account:$('mb').value};
+if(old)db.moves=db.moves.filter(x=>x.id!==id);if(await addMove(n)){$('mf').reset();$('mid').value='';$('mt').textContent='Nuevo movimiento';$('md').value=T;save()}else if(old)db.moves.push(old)};
+$('sf').onsubmit=e=>{e.preventDefault();let nm=$('sc').value.trim(),pr=$('sp').value,sd=$('sd').value,c=db.clients.find(x=>x.name.toLowerCase()===nm.toLowerCase()),msg='';
+db.sales.push({id:uid(),date:sd,client:nm,product:pr,price:+$('sv').value,pay:$('sm').value,cost:+$('sr').value||0,rep:$('srep').checked});
+if($('scrm').checked){if(!c){c={id:uid(),name:nm,phone:'',email:'',addr:'',city:'',birthday:'',notes:'',contacts:[],eq:[]};db.clients.push(c);msg+='Se creó el cliente en el CRM: completá su teléfono. '}
+if(P[pr]){c.eq.push({id:uid(),code:pr,serie:$('sser').value,buy:sd,wend:'',last:'',interval:3,canje:'',note:'Venta registrada en Ventas PSA'});msg+='Equipo agregado a la ficha.'}else{c.contacts.push({d:sd,t:'Venta: '+pr});msg+='Venta anotada en el historial.'}}
+$('sf').reset();$('sd').value=T;save();if(msg)alert(msg)};
+$('cf').onsubmit=e=>{e.preventDefault();let id=$('cid').value,o=db.clients.find(x=>x.id===id)||{id:uid(),contacts:[],eq:[]};Object.assign(o,{name:$('cn').value,phone:$('cp').value,email:$('ce').value,addr:$('cad').value,city:$('cci').value,birthday:nb($('cb').value),notes:$('cno').value});
+if($('cq').value)o.eq.push({id:uid(),code:$('cq').value,serie:$('cser').value,buy:$('cbuy').value,wend:$('cwe').value,last:$('cl2').value,interval:+$('ci').value||3,canje:$('ccan').value,note:''});
+if(!id)db.clients.push(o);$('cf').reset();$('cid').value='';$('ci').value=3;$('ct').textContent='Nuevo cliente';save()};
+$('bf').onsubmit=async e=>{e.preventDefault();if(db.invoices.some(x=>$('num').value&&x.number===$('num').value&&x.ruc===$('ruc').value)&&!(await yes('Posible factura duplicada. ¿Registrar igual?')))return;
+let d=$('bd').value||T,inv={id:uid(),date:d,vendor:$('vendor').value,ruc:$('ruc').value,number:$('num').value,total:+$('total').value,vat:+$('vat').value||0};
+if(await addMove({id:uid(),area:$('ba').value,date:d,type:$('bc').value,category:$('cat').value||$('bc').value,name:'Factura '+$('vendor').value+' '+$('num').value,amount:inv.total,invoiceId:inv.id})){db.invoices.push(inv);$('bf').reset();$('bd').value=T;save();alert('Factura registrada.')}};
+$('ocr').onclick=async()=>{let f=$('photo').files[0];if(!f)return alert('Elegí una foto');if(!window.Tesseract){$('st').textContent='La lectura automática no está disponible. Cargá los datos a mano.';return}
+$('st').textContent='Leyendo factura…';try{let r=await Tesseract.recognize(f,'spa'),tx=r.data.text;$('notes').value=tx;let n=[...tx.matchAll(/([0-9][0-9.]{3,})/g)].map(x=>+x[1].replace(/\./g,''));if(n.length)$('total').value=Math.max(...n);
+let d=tx.match(/(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(d)$('bd').value=`${d[3]}-${d[2].padStart(2,'0')}-${d[1].padStart(2,'0')}`;let rx=tx.match(/\b\d{6,8}-\d\b/);if(rx)$('ruc').value=rx[0];$('st').textContent='Lectura lista: verificá todos los campos.'}catch(err){$('st').textContent='No se pudo leer. Completá los datos a mano.'}};
+const toD=v=>{if(v instanceof Date)return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');v=String(v||'').trim();let m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})/);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return/^\d{4}-\d\d-\d\d/.test(v)?v.slice(0,10):''};
+$('xl').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let rows;if(/\.csv$/i.test(f.name)){let t=await f.text(),sp=t.includes(';')?';':',';rows=t.split(/\r?\n/).map(x=>x.split(sp))}else{if(!window.XLSX)throw Error('biblioteca Excel no disponible');let w=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames.includes('Clientes')?'Clientes':w.SheetNames[0]],{header:1,defval:''})}
+let h=rows[0].map(x=>String(x).toLowerCase()),ix=(...s)=>h.findIndex(x=>s.some(q=>x.includes(q))),I={n:ix('nombre','cliente'),p:ix('tel','celular'),m:ix('mail','correo'),a:ix('domicilio'),l:ix('localidad'),pr:ix('producto','equipo','modelo'),s:ix('serie'),b:ix('fecha de compra','compra'),w:ix('vencimiento garant'),c:ix('cumple'),u:ix('último cambio','ultimo cambio'),k:ix('código de canje','codigo de canje'),o:ix('observ')};
+if(I.n<0)throw Error('no encontré la columna de nombre');let k=0;
+rows.slice(1).forEach(r=>{let g=x=>I[x]<0||r[I[x]]==null?'':String(r[I[x]]).trim(),nm=g('n');if(!nm)return;let c=db.clients.find(x=>x.name.toLowerCase()===nm.toLowerCase());
+if(!c){c={id:uid(),name:nm,phone:g('p'),email:g('m'),addr:g('a'),city:g('l'),birthday:I.c<0?'':nb(r[I.c]),notes:'',contacts:[],eq:[]};db.clients.push(c)}
+let sr=g('s'),b=I.b<0?'':toD(r[I.b]);if(db.clients.some(x=>x.eq.some(q=>sr?q.serie===sr:(q.code===g('pr')&&q.buy===b))))return;
+c.eq.push({id:uid(),code:g('pr'),serie:sr,buy:b,wend:I.w<0?'':toD(r[I.w]),last:I.u<0?'':toD(r[I.u]),interval:3,canje:g('k'),note:g('o')});k++});save();alert('Se agregaron '+k+' equipos. Revisá la información.')}catch(err){alert('No se pudo importar: '+err.message)}};
+$('mxl').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{if(!window.XLSX)throw Error('biblioteca Excel no disponible');let w=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true}),rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]],{header:1,defval:''});
+let h=rows[0].map(x=>String(x).toLowerCase()),ix=(...s)=>h.findIndex(x=>s.some(q=>x.includes(q))),I={d:ix('fecha'),c:ix('categor'),n:ix('descrip'),b:ix('medio'),v:ix('monto','importe')};if(I.d<0||I.v<0)throw Error('faltan las columnas Fecha y Monto');
+let k=0,sk=[];rows.slice(1).forEach((r,i)=>{if(!r[I.d]||r[I.v]==='')return;let d=toD(r[I.d]),v=+String(r[I.v]).replace(/[^\d.-]/g,'');if(!d||!v){sk.push(i+2);return}
+let x={id:uid(),area:$('mxa').value,date:d,type:$('mxt').value,category:I.c<0?'Sin categoría':String(r[I.c]).trim()||'Sin categoría',name:I.n<0?'':String(r[I.n]).trim(),amount:v,account:I.b<0?'':String(r[I.b]).trim()};
+if(db.moves.some(y=>y.date===x.date&&y.amount===x.amount&&y.name===x.name&&y.area===x.area))return;db.moves.push(x);k++});save();alert('Se importaron '+k+' movimientos.'+(sk.length?' Filas omitidas por fecha o monto inválido: '+sk.join(', '):''))}catch(err){alert('No se pudo importar: '+err.message)}e.target.value=''};
+$('exp').onclick=()=>{let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='Mi_Gestion_Integral_respaldo_'+T+'.json';a.click();URL.revokeObjectURL(u)};
+$('impb').onclick=()=>$('rest').click();
+$('rest').onchange=async e=>{try{let x=JSON.parse(await e.target.files[0].text());if(!x.moves||!x.clients)throw Error('Formato incorrecto');if(await yes('El respaldo reemplaza los datos actuales. ¿Continuar?')){db=Object.assign({moves:[],sales:[],clients:[],invoices:[],closed:[]},x);delete db.debts;delete db.debtsSeeded;db.moves=db.moves.filter(m=>m.area==='negocio');let ids=new Set(db.moves.map(m=>m.invoiceId));db.invoices=db.invoices.filter(v=>ids.has(v.id));save();alert('Respaldo importado: solo se tomaron los datos del negocio.')}}catch(err){alert(err.message)}};
+$('erase').onclick=async()=>{if(await yes('¿Borrar todos los datos de este navegador?')){db={moves:[],sales:[],clients:[],invoices:[],closed:[]};save()}};
+$('close').onclick=()=>{if(!db.closed.includes($('month').value))db.closed.push($('month').value);save()};
+$('open').onclick=()=>{db.closed=db.closed.filter(x=>x!==$('month').value);save()};
+['month','area','fm','fa','sfm','yr','ya'].forEach(i=>$(i).onchange=render);$('cs').oninput=render;
+$('month').value=$('fm').value=$('sfm').value=T.slice(0,7);$('md').value=$('bd').value=$('sd').value=T;$('yr').value=T.slice(0,4);
+$('sp').innerHTML='<option>Repuestos / filtros</option>'+Object.keys(P).map(k=>`<option>${k}</option>`).join('');$('cq').innerHTML='<option value="">—</option>'+Object.keys(P).map(k=>`<option>${k}</option>`).join('');
+const SEED=[];
+db.clients.forEach(c=>{c.contacts=(c.contacts||[]).map(x=>typeof x==='string'?{d:x,t:''}:x);if(!c.eq)c.eq=(c.product||c.equipment)?[{id:uid(),code:c.product||c.equipment,serie:'',buy:c.buy||'',wend:'',last:c.last||'',interval:+c.interval||3,canje:'',note:''}]:[];if(c.birthday&&c.birthday.length>5)c.birthday=c.birthday.slice(5,10)});
+if(!db.seeded&&!db.clients.length){db.clients=SEED.map(r=>({id:uid(),name:r[0],phone:r[1],email:r[2],addr:r[3],city:r[4],birthday:r[5],notes:'',contacts:r[6].map(x=>({d:x[0],t:x[1]})),eq:r[7].map(q=>({id:uid(),code:q[0],serie:q[1],buy:q[2],wend:q[3],last:q[4],interval:3,canje:q[5],note:q[6]}))}));db.seeded=1;save()}
+render();
+</script></body></html>
